@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>port0 - get the script</title>
-<meta name="description" content="Copy the port0 script, run it in your executor and enter your key.">
+<title>port0 - get your key</title>
+<meta name="description" content="Get a free port0 key and copy the script.">
 <meta property="og:title" content="port0">
-<meta property="og:description" content="Copy the script, run it in your executor and enter your key.">
+<meta property="og:description" content="Get a free key and copy the script.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://get.port0.org">
 <meta property="og:image" content="https://get.port0.org/favicon.png">
@@ -32,14 +32,25 @@ header { padding-block: 1.5rem; }
 main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 1.1rem; text-align: center; padding-block: 2rem 7rem; }
 h1 { font: 700 clamp(2.6rem, 8.5vw, 5rem)/1 Outfit, system-ui, sans-serif; letter-spacing: -.03em; text-wrap: balance; }
 main > p { max-width: 32rem; color: var(--dim); font-size: 1.125rem; text-wrap: pretty; }
-.script { width: 100%; max-width: 50rem; margin-top: 1.4rem; display: flex; align-items: stretch; gap: .6rem; padding: .6rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
+.row { position: relative; overflow: hidden; width: 100%; max-width: 50rem; margin-top: 1.4rem; display: flex; align-items: stretch; gap: .6rem; padding: .6rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
 code { flex: 1; min-width: 0; display: flex; align-items: center; overflow-x: auto; white-space: nowrap; padding: .9rem 1rem; color: var(--code); font: 500 1rem/1.5 "JetBrains Mono", ui-monospace, Consolas, monospace; scrollbar-width: thin; scrollbar-color: var(--line) transparent; border-radius: .7rem; }
 button { flex: none; min-width: 10.5rem; padding: .9rem 1.4rem; border: 0; border-radius: .7rem; background: #fff; color: var(--back); font: 700 1rem/1.2 "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; transition: background .2s, transform .15s; }
 button:hover { background: #dcdce0; }
 button:active { transform: scale(.97); }
+button:disabled { background: var(--line); color: var(--text); cursor: default; transform: none; font-variant-numeric: tabular-nums; }
+#key { color: var(--dim); }
+#key.ready { color: var(--code); }
+#bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--code); transform: scaleX(0); transform-origin: left; }
+#note { min-height: 1.7rem; font-size: 1rem; }
+#note.bad { color: #f87171; }
+#again { min-width: 0; padding: .2rem; background: none; color: var(--text); font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
+#again:hover { background: none; color: var(--code); }
+h2 { margin-top: 3.2rem; font: 600 1.5rem/1.2 Outfit, system-ui, sans-serif; }
+h2 + .row { margin-top: .4rem; }
+[hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #8b8b96; outline-offset: 3px; }
 @media (max-width: 54rem) {
-	.script { flex-direction: column; }
+	.row { flex-direction: column; }
 	button { min-height: 3.1rem; }
 	code { white-space: normal; overflow-wrap: anywhere; justify-content: center; text-align: center; }
 }
@@ -52,27 +63,117 @@ button:active { transform: scale(.97); }
 	<span class="name" role="img" aria-label="port0"><svg viewBox="15.7 12.7 36.3 40.6" aria-hidden="true"><path d="M19 16H34.5C43.2 16 49 21.8 49 30.2C49 38.6 43.2 44.4 34.5 44.4H30"/><path d="M19 50V36.5C19 30.2 23.2 26.8 29.8 26.8H34.5"/></svg><span aria-hidden="true">ort0</span></span>
 </header>
 <main>
-	<h1>Get the script</h1>
-	<p>Copy it, run it in your executor and enter your key. Works in Ragdoll Beasts.</p>
-	<div class="script">
+	<h1>Get your key</h1>
+	<p>Press the button, wait 15 seconds and paste the key into port0. It works for 24 hours on one device.</p>
+	<div class="row">
+		<code id="key" tabindex="0">Your key shows up here</code>
+		<button id="get" type="button">Get a key</button>
+		<span id="bar"></span>
+	</div>
+	<p id="note" role="status"></p>
+	<button id="again" type="button" hidden>Get another key</button>
+	<h2>Need the script too?</h2>
+	<div class="row">
 		<code id="script" tabindex="0">loadstring(game:HttpGet("https://loader.port0.org"))()</code>
-		<button id="copy" type="button" aria-live="polite">Copy script</button>
+		<button id="copy" type="button">Copy script</button>
 	</div>
 </main>
 <script>
-const button = document.getElementById("copy"), script = document.getElementById("script");
-let reset;
-button.addEventListener("click", async () => {
+const $ = id => document.getElementById(id);
+async function copy(from, button, label) {
 	try {
-		await navigator.clipboard.writeText(script.textContent);
+		await navigator.clipboard.writeText(from.textContent);
 		button.textContent = "Copied";
 	} catch {
-		getSelection().selectAllChildren(script);
+		getSelection().selectAllChildren(from);
 		button.textContent = "Selected, copy it";
 	}
-	clearTimeout(reset);
-	reset = setTimeout(() => { button.textContent = "Copy script"; }, 2000);
-});
+	clearTimeout(button.reset);
+	button.reset = setTimeout(() => { button.textContent = label; }, 2000);
+}
+$("copy").addEventListener("click", () => copy($("script"), $("copy"), "Copy script"));
+
+// keys live in our own database. It decides by its own clock when a key starts and stops working, not this page.
+const DB = "https://firestore.googleapis.com/v1/projects/getport0/databases/(default)/documents", WAIT = 15, HOURS = 24, SAVED = "port0-key";
+let busy = false, ready = false;
+const pause = seconds => new Promise(done => setTimeout(done, seconds * 1000));
+function say(text, bad) { $("note").textContent = text; $("note").classList.toggle("bad", !!bad); }
+function newKey() { // 20 random characters, without the ones that look alike
+	const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", bytes = crypto.getRandomValues(new Uint8Array(20));
+	const text = Array.from(bytes, b => letters[b % 32]).join("");
+	return "PORT0-" + text.match(/.{5}/g).join("-");
+}
+function saved() {
+	try {
+		const s = JSON.parse(localStorage.getItem(SAVED));
+		return s && typeof s.key === "string" && s.until > Date.now() ? s : null;
+	} catch { return null; }
+}
+function left(until) {
+	const minutes = Math.max(1, Math.round((until - Date.now()) / 60000)), h = Math.floor(minutes / 60), m = minutes % 60;
+	return (h ? h + (h === 1 ? " hour " : " hours ") : "") + (m || !h ? m + (m === 1 ? " minute" : " minutes") : "");
+}
+function show() { // the key you have now, or the button to get one
+	const s = saved();
+	ready = !!s;
+	$("key").textContent = s ? s.key : "Your key shows up here";
+	$("key").classList.toggle("ready", ready);
+	$("get").disabled = false;
+	$("get").textContent = ready ? "Copy key" : "Get a key";
+	$("again").hidden = !ready;
+	if (s) say("Works for " + left(s.until).trim() + " more.");
+}
+async function getKey() {
+	if (busy) return;
+	busy = true;
+	ready = false;
+	$("again").hidden = true;
+	$("get").disabled = true;
+	$("get").textContent = "One moment";
+	$("key").classList.remove("ready");
+	$("key").textContent = "Making your key";
+	say("");
+	const key = newKey();
+	let bar;
+	try {
+		const made = await fetch(DB + ":commit", { method: "POST", body: JSON.stringify({ writes: [{
+			update: { name: DB.slice(DB.indexOf("/v1/") + 4) + "/keys/" + key, fields: { device: { stringValue: "" } } },
+			updateTransforms: [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }],
+			currentDocument: { exists: false },
+		}] }) });
+		if (!made.ok) throw new Error(made.status);
+		const until = Date.now() + HOURS * 3600000;
+		bar = $("bar").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: WAIT * 1000, fill: "forwards" });
+		for (let end = Date.now() + WAIT * 1000, n; (n = Math.ceil((end - Date.now()) / 1000)) > 0;) {
+			$("get").textContent = "Wait " + n + "s";
+			await pause(.2);
+		}
+		let works = false; // ask the database, so nobody gets a key that doesn't work
+		for (let i = 0; i < 5 && !works; i++) {
+			await pause(.6);
+			works = (await fetch(DB + "/keys/" + key, { cache: "no-store" })).ok;
+		}
+		if (!works) throw new Error("not ready");
+		try { localStorage.setItem(SAVED, JSON.stringify({ key, until })); } catch {}
+		show();
+		if (!ready) { // a browser that saves nothing still gets its key
+			ready = true;
+			$("key").textContent = key;
+			$("key").classList.add("ready");
+			$("get").textContent = "Copy key";
+			say("Works for 24 hours. Copy it now, this browser won't remember it.");
+		}
+	} catch (why) {
+		show();
+		say(String(why.message) === "429" ? "Too many keys were made today. Try again tomorrow." : "That didn't work. Check your internet and try again.", true);
+	}
+	bar?.cancel();
+	busy = false;
+}
+$("get").addEventListener("click", () => ready ? copy($("key"), $("get"), "Copy key") : getKey());
+$("again").addEventListener("click", getKey);
+show();
+setInterval(() => { if (!busy && (ready || saved()) && $("get").textContent !== "Copied") show(); }, 30000);
 
 // slow dust in the background; stays still for people who prefer less motion
 const canvas = document.getElementById("dust"), ctx = canvas.getContext("2d");
