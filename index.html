@@ -3,210 +3,299 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>port0 - get your key</title>
-<meta name="description" content="Get a free port0 key and copy the script.">
+<title>port0 - free scripts for Roblox</title>
+<meta name="description" content="Free scripts for five Roblox games. Make an account, get your key, paste it once.">
 <meta property="og:title" content="port0">
-<meta property="og:description" content="Get a free key and copy the script.">
+<meta property="og:description" content="Free scripts for five Roblox games. One account, one key.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://get.port0.org">
 <meta property="og:image" content="https://get.port0.org/favicon.png">
 <meta name="twitter:card" content="summary">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#08080a">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="alternate icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Outfit:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700&display=swap">
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/" } }</script>
 <style>
-:root { --back: #0a0a0b; --panel: #121214; --line: #29292e; --text: #f4f4f5; --dim: #a1a1aa; --code: #5fd6ae; }
+:root { --back: #08080a; --panel: #111114; --field: #0b0b0d; --line: #2b2b31; --text: #f5f5f6; --dim: #b1b1ba; --go: #57e0b0; --bad: #ff8a7a; --head: Outfit, system-ui, sans-serif; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
-body { min-height: 100vh; min-height: 100svh; display: grid; grid-template: auto 1fr / minmax(0, 1fr); background: var(--back); color: var(--text); font: 500 1.0625rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-header, main { position: relative; width: 100%; max-width: 62rem; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 2.5rem); }
-header { padding-block: 1.5rem; }
-/* the P mark is the first letter of the name */
-.name { display: inline-flex; align-items: flex-end; font: 700 1.75rem/1 Outfit, system-ui, sans-serif; letter-spacing: -.01em; }
+html { scroll-behavior: smooth; background: var(--back); }
+body { color: var(--text); font: 500 1.0625rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s; }
+#stage.on { opacity: 1; }
+header { position: fixed; z-index: 3; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 1.25rem clamp(1.25rem, 5vw, 4.5rem); }
+.name { display: inline-flex; align-items: flex-end; color: inherit; text-decoration: none; font: 700 1.75rem/1 var(--head); letter-spacing: -.01em; }
 .name svg { width: 1.24rem; height: 1.4rem; margin: 0 .12rem .13rem 0; }
 .name path { fill: none; stroke: currentColor; stroke-width: 6.5; stroke-linecap: round; }
-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; gap: 1.1rem; text-align: center; padding-block: 2rem 7rem; }
-h1 { font: 700 clamp(2.6rem, 8.5vw, 5rem)/1 Outfit, system-ui, sans-serif; letter-spacing: -.03em; text-wrap: balance; }
-main > p { max-width: 32rem; color: var(--dim); font-size: 1.125rem; text-wrap: pretty; }
-.row { position: relative; overflow: hidden; width: 100%; max-width: 50rem; margin-top: 1.4rem; display: flex; align-items: stretch; gap: .6rem; padding: .6rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.1rem; }
-code { flex: 1; min-width: 0; display: flex; align-items: center; overflow-x: auto; white-space: nowrap; padding: .9rem 1rem; color: var(--code); font: 500 1rem/1.5 "JetBrains Mono", ui-monospace, Consolas, monospace; scrollbar-width: thin; scrollbar-color: var(--line) transparent; border-radius: .7rem; }
-button { flex: none; min-width: 10.5rem; padding: .9rem 1.4rem; border: 0; border-radius: .7rem; background: #fff; color: var(--back); font: 700 1rem/1.2 "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; transition: background .2s, transform .15s; }
-button:hover { background: #dcdce0; }
-button:active { transform: scale(.97); }
-button:disabled { background: var(--line); color: var(--text); cursor: default; transform: none; font-variant-numeric: tabular-nums; }
-#key { color: var(--dim); }
-#key.ready { color: var(--code); }
-#bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--code); transform: scaleX(0); transform-origin: left; }
-#note { min-height: 1.7rem; font-size: 1rem; }
-#note.bad { color: #f87171; }
-#again { min-width: 0; padding: .2rem; background: none; color: var(--text); font-weight: 500; text-decoration: underline; text-underline-offset: .25em; }
-#again:hover { background: none; color: var(--code); }
-h2 { margin-top: 3.2rem; font: 600 1.5rem/1.2 Outfit, system-ui, sans-serif; }
-h2 + .row { margin-top: .4rem; }
+main { position: relative; z-index: 1; }
+section { min-height: 135vh; min-height: 135svh; display: grid; align-items: center; padding-inline: clamp(1.25rem, 5vw, 4.5rem); }
+section:first-child { min-height: 100vh; min-height: 100svh; }
+#key { min-height: 100vh; min-height: 100svh; padding-block: 6rem 4rem; }
+.say { width: min(100%, 31rem); display: grid; gap: 1.1rem; justify-items: start; }
+section:first-child .say { width: min(100%, 39rem); }
+section:first-child .say p { max-width: 31rem; }
+h1 { font: 700 clamp(2.7rem, 5.6vw, 5.2rem)/1 var(--head); letter-spacing: -.035em; text-wrap: balance; }
+h2 { font: 700 clamp(2.3rem, 4.7vw, 4rem)/1.02 var(--head); letter-spacing: -.03em; text-wrap: balance; }
+.say p { color: var(--dim); font-size: clamp(1.0625rem, 1.3vw, 1.1875rem); text-wrap: pretty; }
+.say a:not(.button) { color: var(--text); text-underline-offset: .25em; text-decoration-color: #6c6c77; }
+.say a:not(.button):hover { text-decoration-color: currentColor; }
+.acts { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: .5rem; }
+button, .button { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 3.1rem; padding: .7rem 1.5rem; border: 1px solid transparent; border-radius: .8rem; background: #fff; color: var(--back); font: 700 1rem/1.2 "Plus Jakarta Sans", system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .2s, border-color .2s, transform .15s; }
+button:hover, .button:hover { background: #d9d9de; }
+button:active, .button:active { transform: scale(.975); }
+button:disabled { background: #2b2b31; color: var(--text); cursor: default; transform: none; font-variant-numeric: tabular-nums; }
+.quiet { background: rgb(17 17 20 / .72); border-color: #3b3b43; color: var(--text); }
+.quiet:hover { background: #222227; border-color: #5a5a65; }
+.text { min-height: 2rem; padding: .2rem 0; border: 0; border-radius: .3rem; background: none; color: var(--text); font-weight: 500; text-decoration: underline; text-decoration-color: #6c6c77; text-underline-offset: .25em; }
+.text:hover { background: none; text-decoration-color: currentColor; }
+header .button { min-height: 2.6rem; padding: .5rem 1.1rem; }
+/* text comes in as the camera arrives */
+.js .say { transition: opacity .7s, transform .9s cubic-bezier(.16, 1, .3, 1); }
+.js .say:not(.in) { opacity: 0; transform: translateY(1.6rem); }
+.panel { width: min(100%, 29rem); display: grid; gap: 1.1rem; padding: clamp(1.4rem, 3vw, 2.1rem); background: var(--panel); border: 1px solid var(--line); border-radius: 1.4rem; }
+.panel h2 { font-size: clamp(1.8rem, 3vw, 2.3rem); }
+.panel p { color: var(--dim); font-size: 1rem; text-wrap: pretty; }
+.panel b { color: var(--text); font-weight: 700; overflow-wrap: anywhere; }
+.view { display: grid; gap: 1.1rem; }
+.pick { display: grid; grid-template-columns: 1fr 1fr; padding: .3rem; background: var(--field); border-radius: .9rem; }
+.pick button { min-height: 2.5rem; padding: .4rem; border-radius: .65rem; background: none; color: var(--dim); }
+.pick button:hover { color: var(--text); background: none; }
+.pick button[aria-pressed="true"] { background: #2b2b31; color: var(--text); }
+form { display: grid; gap: .9rem; }
+label { display: grid; gap: .35rem; font-size: .9375rem; font-weight: 700; }
+input { width: 100%; min-height: 3rem; padding: .6rem .95rem; background: var(--field); border: 1px solid #3b3b43; border-radius: .7rem; color: var(--text); font: 500 1rem/1.4 "Plus Jakarta Sans", system-ui, sans-serif; }
+input:hover { border-color: #5a5a65; }
+.or { display: flex; align-items: center; gap: .9rem; color: var(--dim); font-size: .9375rem; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.code { position: relative; overflow: hidden; display: block; padding: 1rem 1.1rem; background: var(--field); border: 1px solid var(--line); border-radius: .8rem; color: var(--go); font: 500 1rem/1.5 "JetBrains Mono", ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.code.empty { color: var(--dim); }
+#bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--go); transform: scaleX(0); transform-origin: left; }
+.say-it { min-height: 1.6em; }
+.panel p.bad { color: var(--bad); }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+details { color: var(--dim); font-size: .9375rem; }
+summary { cursor: pointer; color: var(--text); width: fit-content; }
+details p { margin-top: .6rem; font-size: .9375rem; }
+footer { position: relative; z-index: 1; padding: 1.6rem clamp(1.25rem, 5vw, 4.5rem) 2rem; color: var(--dim); font-size: .9375rem; max-width: 60rem; text-wrap: pretty; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid #8b8b96; outline-offset: 3px; }
-@media (max-width: 54rem) {
-	.row { flex-direction: column; }
-	button { min-height: 3.1rem; }
-	code { white-space: normal; overflow-wrap: anywhere; justify-content: center; text-align: center; }
+:focus-visible { outline: 3px solid #9fb8ff; outline-offset: 3px; }
+@media (max-aspect-ratio: 105/100) { /* phones: the scene is above, the words below */
+	section, section:first-child { padding-top: 42vh; }
+	#key { align-items: start; padding-top: 40vh; }
+	.acts, .acts > * { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { *, .js .say { transition: none !important; } html { scroll-behavior: auto; } .js .say:not(.in) { transform: none; } }
 </style>
 </head>
 <body>
-<canvas id="dust" aria-hidden="true"></canvas>
+<script>document.documentElement.classList.add("js");</script>
+<canvas id="stage" aria-hidden="true"></canvas>
 <header>
-	<span class="name" role="img" aria-label="port0"><svg viewBox="15.7 12.7 36.3 40.6" aria-hidden="true"><path d="M19 16H34.5C43.2 16 49 21.8 49 30.2C49 38.6 43.2 44.4 34.5 44.4H30"/><path d="M19 50V36.5C19 30.2 23.2 26.8 29.8 26.8H34.5"/></svg><span aria-hidden="true">ort0</span></span>
+	<a class="name" href="#top" aria-label="port0, back to the top"><svg viewBox="15.7 12.7 36.3 40.6" aria-hidden="true"><path d="M19 16H34.5C43.2 16 49 21.8 49 30.2C49 38.6 43.2 44.4 34.5 44.4H30"/><path d="M19 50V36.5C19 30.2 23.2 26.8 29.8 26.8H34.5"/></svg><span aria-hidden="true">ort0</span></a>
+	<a class="button quiet" id="enter" href="#key">Log in</a>
 </header>
-<main>
-	<h1>Get your key</h1>
-	<p>Press the button, wait 15 seconds and paste the key into port0. It works for 24 hours on one device.</p>
-	<div class="row">
-		<code id="key" tabindex="0">Your key shows up here</code>
-		<button id="get" type="button">Get a key</button>
-		<span id="bar"></span>
-	</div>
-	<p id="note" role="status"></p>
-	<button id="again" type="button" hidden>Get another key</button>
-	<h2>Need the script too?</h2>
-	<div class="row">
-		<code id="script" tabindex="0">loadstring(game:HttpGet("https://loader.port0.org"))()</code>
-		<button id="copy" type="button">Copy script</button>
-	</div>
+<main id="top">
+	<section>
+		<div class="say in" style="transition: none">
+			<h1>Free scripts for five Roblox games</h1>
+			<p>Make an account, get your own key and paste it once. After that port0 just starts.</p>
+			<div class="acts"><a class="button" href="#key">Get your key</a><button class="quiet" type="button" data-copy="script">Copy script</button></div>
+		</div>
+	</section>
+	<section><div class="say"><h2>Ragdoll Beasts</h2><p>Auto play joins matches and keeps you on the platform. Or fight yourself: punch, grab and throw with one key each.</p><a href="https://www.roblox.com/games/126155782129981" target="_blank" rel="noopener">Open it on Roblox</a></div></section>
+	<section><div class="say"><h2>Word Battle</h2><p>Finds a word nobody has used yet and types it for you, as fast or slow as you like.</p><a href="https://www.roblox.com/games/83949585701274" target="_blank" rel="noopener">Open it on Roblox</a></div></section>
+	<section><div class="say"><h2>One Armed Drivers</h2><p>Drives for you, fills up, hammers bent wheels straight and starts again after a crash.</p><a href="https://www.roblox.com/games/118491569200856" target="_blank" rel="noopener">Open it on Roblox</a></div></section>
+	<section><div class="say"><h2>Build an AI</h2><p>Trains your AIs, buys the best parts and builds them in. It also tells you what to buy next and why.</p><a href="https://www.roblox.com/games/125668991074299" target="_blank" rel="noopener">Open it on Roblox</a></div></section>
+	<section><div class="say"><h2>Steal An Egg</h2><p>Shows the best eggs and which guards you can outrun. In your base it trains and hatches for you.</p><a href="https://www.roblox.com/games/107778070777162" target="_blank" rel="noopener">Open it on Roblox</a></div></section>
+	<section id="key">
+		<div class="panel" id="panel">
+			<div class="view" id="v-out">
+				<h2 id="out-title">Make your account</h2>
+				<div class="pick"><button type="button" id="p-up" aria-pressed="true">Sign up</button><button type="button" id="p-in" aria-pressed="false">Log in</button></div>
+				<button type="button" class="quiet" id="google" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>Continue with Google</button>
+				<div class="or" id="or" hidden>or with your email</div>
+				<form id="form" novalidate>
+					<label>Email<input id="email" type="email" autocomplete="email" required></label>
+					<label>Password<input id="pass" type="password" autocomplete="new-password" minlength="8" required></label>
+					<button id="send" type="submit">Sign up</button>
+				</form>
+				<button type="button" class="text" id="forgot" hidden>I forgot my password</button>
+			</div>
+			<div class="view" id="v-mail" hidden>
+				<h2>Check your email</h2>
+				<p>We sent a link to <b id="mail-to"></b>. Open it, then come back here. It can land in spam.</p>
+				<button type="button" id="opened">I opened the link</button>
+				<button type="button" class="text" id="resend">Send it again</button>
+			</div>
+			<div class="view" id="v-key" hidden>
+				<h2 id="key-title">Get your key</h2>
+				<p id="key-info">You get one key. It stays yours and works on one PC.</p>
+				<div><code class="code empty" id="mykey" tabindex="0">Your key shows up here<span id="bar"></span></code></div>
+				<button type="button" id="get">Get my key</button>
+				<button type="button" class="quiet" data-copy="script">Copy script</button>
+				<div class="foot"><p>Logged in as <b id="who"></b></p><button type="button" class="text" id="leave">Log out</button></div>
+			</div>
+			<p class="say-it" id="note" role="status"></p>
+			<details><summary>What we save</summary><p>Your email, your key and when you got it. When you start port0, a scrambled code of your PC is saved with your key, so a PC can't get a second one. The code can't be turned back into anything about you. Google's Firebase stores it all and keeps your password. We never see it.</p></details>
+		</div>
+	</section>
 </main>
-<script>
+<footer>port0 isn't made by Roblox or by the games above. Scripts can get a Roblox account banned, so use them at your own risk.</footer>
+<script type="module">
 const $ = id => document.getElementById(id);
-async function copy(from, button, label) {
-	try {
-		await navigator.clipboard.writeText(from.textContent);
-		button.textContent = "Copied";
-	} catch {
-		getSelection().selectAllChildren(from);
-		button.textContent = "Selected, copy it";
-	}
-	clearTimeout(button.reset);
-	button.reset = setTimeout(() => { button.textContent = label; }, 2000);
-}
-$("copy").addEventListener("click", () => copy($("script"), $("copy"), "Copy script"));
+const DB = "https://firestore.googleapis.com/v1/projects/getport0/databases/(default)/documents", AUTH = "https://identitytoolkit.googleapis.com/v1", TOKEN = "https://securetoken.googleapis.com/v1/token", WEB = "AIzaSyCOUZmT6qxB0zgkkOIlQ0iGXJnjfmLHGLY", GOOGLE = "off" === "on", WAIT = 15;
+const SCRIPT = 'loadstring(game:HttpGet("https://loader.port0.org"))()';
+const pause = s => new Promise(done => setTimeout(done, s * 1000));
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let world; // the 3D scene, once it's there
 
-// keys live in our own database. It decides by its own clock when a key starts and stops working, not this page.
-const DB = "https://firestore.googleapis.com/v1/projects/getport0/databases/(default)/documents", WAIT = 15, HOURS = 24, SAVED = "port0-key";
-let busy = false, ready = false;
-const pause = seconds => new Promise(done => setTimeout(done, seconds * 1000));
-function say(text, bad) { $("note").textContent = text; $("note").classList.toggle("bad", !!bad); }
-function newKey() { // 20 random characters, without the ones that look alike
-	const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", bytes = crypto.getRandomValues(new Uint8Array(20));
-	const text = Array.from(bytes, b => letters[b % 32]).join("");
-	return "PORT0-" + text.match(/.{5}/g).join("-");
+/* ---- copying ---- */
+async function copy(text, button) {
+	button.label ??= button.textContent;
+	try { await navigator.clipboard.writeText(text); button.textContent = "Copied"; } catch { button.textContent = "Couldn't copy"; }
+	clearTimeout(button.reset); button.reset = setTimeout(() => { button.textContent = button.label; }, 2000);
 }
-function saved() {
-	try {
-		const s = JSON.parse(localStorage.getItem(SAVED));
-		return s && typeof s.key === "string" && s.until > Date.now() ? s : null;
-	} catch { return null; }
-}
-function left(until) {
-	const minutes = Math.max(1, Math.round((until - Date.now()) / 60000)), h = Math.floor(minutes / 60), m = minutes % 60;
-	return (h ? h + (h === 1 ? " hour " : " hours ") : "") + (m || !h ? m + (m === 1 ? " minute" : " minutes") : "");
-}
-function show() { // the key you have now, or the button to get one
-	const s = saved();
-	ready = !!s;
-	$("key").textContent = s ? s.key : "Your key shows up here";
-	$("key").classList.toggle("ready", ready);
-	$("get").disabled = false;
-	$("get").textContent = ready ? "Copy key" : "Get a key";
-	$("again").hidden = !ready;
-	if (s) say("Works for " + left(s.until).trim() + " more.");
-}
-async function getKey() {
-	if (busy) return;
-	busy = true;
-	ready = false;
-	$("again").hidden = true;
-	$("get").disabled = true;
-	$("get").textContent = "One moment";
-	$("key").classList.remove("ready");
-	$("key").textContent = "Making your key";
-	say("");
-	const key = newKey();
-	let bar;
-	try {
-		const made = await fetch(DB + ":commit", { method: "POST", body: JSON.stringify({ writes: [{
-			update: { name: DB.slice(DB.indexOf("/v1/") + 4) + "/keys/" + key, fields: { device: { stringValue: "" } } },
-			updateTransforms: [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }],
-			currentDocument: { exists: false },
-		}] }) });
-		if (!made.ok) throw new Error(made.status);
-		const until = Date.now() + HOURS * 3600000;
-		bar = $("bar").animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: WAIT * 1000, fill: "forwards" });
-		for (let end = Date.now() + WAIT * 1000, n; (n = Math.ceil((end - Date.now()) / 1000)) > 0;) {
-			$("get").textContent = "Wait " + n + "s";
-			await pause(.2);
-		}
-		let works = false; // ask the database, so nobody gets a key that doesn't work
-		for (let i = 0; i < 5 && !works; i++) {
-			await pause(.6);
-			works = (await fetch(DB + "/keys/" + key, { cache: "no-store" })).ok;
-		}
-		if (!works) throw new Error("not ready");
-		try { localStorage.setItem(SAVED, JSON.stringify({ key, until })); } catch {}
-		show();
-		if (!ready) { // a browser that saves nothing still gets its key
-			ready = true;
-			$("key").textContent = key;
-			$("key").classList.add("ready");
-			$("get").textContent = "Copy key";
-			say("Works for 24 hours. Copy it now, this browser won't remember it.");
-		}
-	} catch (why) {
-		show();
-		say(String(why.message) === "429" ? "Too many keys were made today. Try again tomorrow." : "That didn't work. Check your internet and try again.", true);
-	}
-	bar?.cancel();
-	busy = false;
-}
-$("get").addEventListener("click", () => ready ? copy($("key"), $("get"), "Copy key") : getKey());
-$("again").addEventListener("click", getKey);
-show();
-setInterval(() => { if (!busy && (ready || saved()) && $("get").textContent !== "Copied") show(); }, 30000);
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copy(SCRIPT, b)));
 
-// slow dust in the background; stays still for people who prefer less motion
-const canvas = document.getElementById("dust"), ctx = canvas.getContext("2d");
-const still = matchMedia("(prefers-reduced-motion: reduce)");
-let dots = [], last = 0;
-function size() {
-	const scale = Math.min(devicePixelRatio || 1, 2);
-	canvas.width = innerWidth * scale;
-	canvas.height = innerHeight * scale;
-	ctx.setTransform(scale, 0, 0, scale, 0, 0);
-	const count = Math.min(60, Math.round(innerWidth * innerHeight / 22000));
-	dots = Array.from({ length: count }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: .6 + Math.random() * 1.1, v: 3 + Math.random() * 7, a: .12 + Math.random() * .3 }));
-	paint(0);
+/* ---- account: who is logged in, kept in this browser until they log out ---- */
+const SAVED = "port0-account";
+let me = null, busy = false, mode = "up", key = null;
+try { me = JSON.parse(localStorage.getItem(SAVED)); } catch {}
+const keep = () => { try { me ? localStorage.setItem(SAVED, JSON.stringify(me)) : localStorage.removeItem(SAVED); } catch {} };
+const SAYS = {
+	EMAIL_EXISTS: "That email already has an account. Log in instead.", INVALID_LOGIN_CREDENTIALS: "That email or password isn't right.", EMAIL_NOT_FOUND: "That email or password isn't right.", INVALID_PASSWORD: "That email or password isn't right.",
+	INVALID_EMAIL: "That doesn't look like an email address.", MISSING_PASSWORD: "Type a password first.", WEAK_PASSWORD: "Use at least 8 characters for your password.", PASSWORD_DOES_NOT_MEET_REQUIREMENTS: "Use at least 8 characters for your password.",
+	TOO_MANY_ATTEMPTS_TRY_LATER: "Too many tries. Wait a few minutes.", USER_DISABLED: "This account was turned off.", QUOTA_EXCEEDED: "Too many people signed up today. Try again tomorrow.",
+};
+class Say extends Error {}
+async function account(path, body) {
+	let r, d;
+	try { r = await fetch(`${AUTH}/accounts:${path}?key=${WEB}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); d = await r.json(); } catch { throw new Say("No connection. Check your internet and try again."); }
+	if (!r.ok) throw Object.assign(new Say(SAYS[String(d.error?.message).split(" ")[0]] || "That didn't work. Try again in a moment."), { code: d.error?.message });
+	return d;
 }
-function paint(step) {
-	ctx.clearRect(0, 0, innerWidth, innerHeight);
-	for (const d of dots) {
-		d.y -= d.v * step;
-		if (d.y < -4) { d.y = innerHeight + 4; d.x = Math.random() * innerWidth; }
-		ctx.fillStyle = `rgb(255 255 255 / ${d.a})`;
-		ctx.beginPath();
-		ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-		ctx.fill();
-	}
+function login(d) { me = { uid: d.localId, email: d.email, id: d.idToken, refresh: d.refreshToken, until: Date.now() + (+d.expiresIn || 3600) * 1000 }; keep(); }
+async function pass(fresh) { // the login ticket lasts an hour, then a new one is fetched
+	if (!fresh && me.until - Date.now() > 60000) return me.id;
+	let r;
+	try { r = await fetch(`${TOKEN}?key=${WEB}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: me.refresh }) }); } catch { throw new Say("No connection. Check your internet and try again."); }
+	if (!r.ok) { me = null; keep(); throw new Say("Please log in again."); }
+	const d = await r.json(); me.id = d.id_token; me.refresh = d.refresh_token; me.until = Date.now() + d.expires_in * 1000; keep();
+	return me.id;
 }
-function loop(now) {
-	if (!still.matches) paint(Math.min(.05, (now - last) / 1000));
-	last = now;
-	requestAnimationFrame(loop);
+
+/* ---- what the panel shows ---- */
+function say(text, bad) { $("note").textContent = text || ""; $("note").classList.toggle("bad", !!bad); }
+function view(name) { for (const v of ["out", "mail", "key"]) $("v-" + v).hidden = v !== name; $("enter").textContent = me ? "My key" : "Log in"; }
+function setMode(m) {
+	mode = m; const up = m === "up";
+	$("p-up").setAttribute("aria-pressed", up); $("p-in").setAttribute("aria-pressed", !up);
+	$("out-title").textContent = up ? "Make your account" : "Welcome back"; $("send").textContent = up ? "Sign up" : "Log in";
+	$("pass").autocomplete = up ? "new-password" : "current-password"; $("forgot").hidden = up; say();
 }
-addEventListener("resize", size);
-size();
-requestAnimationFrame(loop);
+$("p-up").onclick = () => setMode("up"); $("p-in").onclick = () => setMode("in");
+async function work(button, text, job) { // one thing at a time, and every problem ends up in the note
+	if (busy) return; busy = true; const was = button.textContent; button.disabled = true; if (text) button.textContent = text; say();
+	try { await job(); } catch (why) { say(why instanceof Say ? why.message : "That didn't work. Try again in a moment.", true); if (!me) view("out"); if (!(why instanceof Say)) console.error(why); }
+	button.disabled = false; if (text && button.textContent === text) button.textContent = was; busy = false;
+}
+async function open() { // after logging in, or coming back
+	if (!me) return view("out");
+	const who = (await account("lookup", { idToken: await pass() })).users[0];
+	if (!who.emailVerified) { $("mail-to").textContent = me.email; return view("mail"); }
+	if (!JSON.parse(atob(me.id.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).email_verified) await pass(true);
+	const r = await fetch(`${DB}/users/${me.uid}`, { headers: { Authorization: "Bearer " + await pass() }, cache: "no-store" });
+	if (!r.ok && r.status !== 404) throw new Say("Couldn't look up your key. Try again in a moment.");
+	const d = r.ok ? await r.json() : null;
+	key = d ? { text: d.fields.key.stringValue, made: Date.parse(d.fields.created.timestampValue) } : null;
+	$("who").textContent = me.email; view("key");
+	if (key) { await ripen(); await showKey(); } else noKey();
+}
+function noKey() { $("key-title").textContent = "Get your key"; $("key-info").textContent = "You get one key. It stays yours and works on one PC."; put("Your key shows up here", true); $("get").textContent = $("get").label = "Get my key"; world?.unlock(false); }
+function put(text, empty) { $("mykey").firstChild.nodeValue = text; $("mykey").classList.toggle("empty", !!empty); }
+async function ripen() { // a new key starts working after 15 seconds
+	const end = key.made + WAIT * 1000; if (end <= Date.now()) return;
+	$("get").disabled = true; put("Making your key", true);
+	const bar = $("bar").animate([{ transform: `scaleX(${1 - Math.min(1, (end - Date.now()) / WAIT / 1000)})` }, { transform: "scaleX(1)" }], { duration: Math.min(WAIT * 1000, end - Date.now()), fill: "forwards" });
+	for (let n; (n = Math.ceil((end - Date.now()) / 1000)) > 0;) { $("get").textContent = `Wait ${Math.min(n, WAIT)}s`; await pause(.2); }
+	bar.cancel(); $("get").disabled = false;
+}
+async function showKey() {
+	let doc;
+	for (let i = 0; i < 6 && !doc; i++) { const r = await fetch(`${DB}/keys/${key.text}`, { cache: "no-store" }); if (r.ok) doc = await r.json(); else await pause(.7); }
+	$("key-title").textContent = "Your key"; put(key.text); $("get").textContent = $("get").label = "Copy key"; world?.unlock(true);
+	$("key-info").textContent = !doc ? "This key was turned off." : doc.fields.device.stringValue ? "It's in use on your PC and keeps working there." : "Run the script in Roblox and paste this key. The first PC that uses it keeps it.";
+}
+$("form").addEventListener("submit", e => {
+	e.preventDefault(); const email = $("email").value.trim(), password = $("pass").value, up = mode === "up";
+	work($("send"), "One moment", async () => {
+		if (!email) throw new Say("Type your email first.");
+		if (password.length < (up ? 8 : 1)) throw new Say(up ? SAYS.WEAK_PASSWORD : SAYS.MISSING_PASSWORD);
+		login(await account(up ? "signUp" : "signInWithPassword", { email, password, returnSecureToken: true }));
+		$("pass").value = "";
+		if (up) await account("sendOobCode", { requestType: "VERIFY_EMAIL", idToken: me.id });
+		await open();
+	});
+});
+$("forgot").onclick = () => work($("forgot"), "", async () => {
+	const email = $("email").value.trim(); if (!email) throw new Say("Type your email above first.");
+	try { await account("sendOobCode", { requestType: "PASSWORD_RESET", email }); } catch (why) { if (why.code !== "EMAIL_NOT_FOUND") throw why; }
+	say("If that email has an account, a link to set a new password is on its way.");
+});
+$("resend").onclick = () => work($("resend"), "", async () => { await account("sendOobCode", { requestType: "VERIFY_EMAIL", idToken: await pass() }); say("Sent. It can take a minute."); });
+$("opened").onclick = () => work($("opened"), "Checking", async () => { await open(); if (!$("v-mail").hidden) throw new Say("Not yet. Open the link in the email first."); await pause(0); });
+$("leave").onclick = () => { if (busy) return; me = key = null; keep(); noKey(); setMode("in"); view("out"); };
+$("get").onclick = () => key ? copy(key.text, $("get")) : work($("get"), "", async () => {
+	const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", text = "PORT0-" + Array.from(crypto.getRandomValues(new Uint8Array(20)), b => letters[b % 32]).join("").match(/.{5}/g).join("-"); // no look-alike letters
+	const at = DB.slice(DB.indexOf("/v1/") + 4), now = [{ fieldPath: "created", setToServerValue: "REQUEST_TIME" }], fresh = { exists: false };
+	const r = await fetch(DB + ":commit", { method: "POST", headers: { Authorization: "Bearer " + await pass() }, body: JSON.stringify({ writes: [
+		{ update: { name: `${at}/keys/${text}`, fields: { owner: { stringValue: me.uid }, device: { stringValue: "" } } }, updateTransforms: now, currentDocument: fresh },
+		{ update: { name: `${at}/users/${me.uid}`, fields: { key: { stringValue: text } } }, updateTransforms: now, currentDocument: fresh },
+	] }) });
+	if (r.status === 429) throw new Say("Too many keys were made today. Try again tomorrow.");
+	if (!r.ok) { await open(); if (key) return; throw new Say("That didn't work. Try again in a moment."); } // maybe another tab was first
+	key = { text, made: Date.now() };
+	await ripen(); await showKey(); world?.cheer();
+});
+if (GOOGLE) {
+	$("google").hidden = $("or").hidden = false;
+	const at = "https://www.gstatic.com/firebasejs/13.5.1/";
+	const ready = Promise.all([import(at + "firebase-app.js"), import(at + "firebase-auth.js")]).then(([app, auth]) => ({ auth, mine: auth.getAuth(app.initializeApp({ apiKey: WEB, authDomain: "" })) }));
+	ready.catch(() => { $("google").hidden = $("or").hidden = true; });
+	$("google").onclick = () => work($("google"), "", async () => {
+		const { auth, mine } = await ready;
+		try {
+			const { user } = await auth.signInWithPopup(mine, new auth.GoogleAuthProvider());
+			login({ localId: user.uid, email: user.email, idToken: await user.getIdToken(), refreshToken: user.refreshToken, expiresIn: 3000 });
+		} catch (why) { if (/popup-closed|cancelled-popup/.test(why.code)) return; throw new Say(/popup-blocked/.test(why.code) ? "Your browser blocked the Google window. Allow pop-ups and try again." : "Google login didn't work. Try again, or use your email."); }
+		await open();
+	});
+}
+$("enter").addEventListener("click", () => { if (!me && !busy) setMode("in"); });
+setMode(me ? "in" : "up"); view("out");
+if (me) { say("Logging you in."); busy = true; open().then(() => say(), why => { say(why instanceof Say ? why.message : "Couldn't log you in. Try again.", true); view("out"); }).finally(() => { busy = false; }); }
+
+/* ---- words and camera follow the scroll ---- */
+const parts = [...document.querySelectorAll("main > section")];
+const seen = new IntersectionObserver(list => list.forEach(e => e.target.classList.toggle("in", e.isIntersecting)), { rootMargin: "-16% 0px -16% 0px" });
+document.querySelectorAll(".say").forEach(s => seen.observe(s));
+function where() { // 0 is the top, 1 to 5 the games, 6 the key
+	const middle = innerHeight / 2, mids = parts.map(p => { const r = p.getBoundingClientRect(); return r.top + r.height / 2; });
+	if (mids[0] >= middle - 2) return 0;
+	for (let i = 1; i < mids.length; i++) if (mids[i] >= middle) return i - (mids[i] - middle) / (mids[i] - mids[i - 1]);
+	return mids.length - 1;
+}
+const first = document.querySelector("main > section .say");
+function follow() {
+	const x = where(); world?.go(x);
+	first.style.opacity = world ? Math.max(0, 1 - x / .17) : ""; first.style.visibility = world && x > .17 ? "hidden" : ""; // out of the way before the camera reaches the P
+}
+addEventListener("scroll", follow, { passive: true });
+addEventListener("resize", follow);
+import("./scene.js").then(s => { world = s.start($("stage"), { still: () => calm.matches, onReady: () => $("stage").classList.add("on") }); follow(); if (key) world.unlock(true); window.port0World = world; }).catch(why => console.warn("3D is off:", why)); // the page works without it
 </script>
 </body>
 </html>
